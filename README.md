@@ -2,6 +2,41 @@
 
 > Hệ thống đặt món ăn trực tuyến bao gồm: ứng dụng khách hàng (Flutter), ứng dụng shipper (Flutter), trang quản trị (React), backend API (Node.js/Express), và dịch vụ nhận diện món ăn bằng AI (Python/PyTorch).
 
+![Sơ đồ sáu bước một đơn hàng đi qua trong GuGuGaGa](docs/images/luong-don-hang.png)
+
+## 🎯 Dự án này làm gì
+
+GuGuGaGa là đồ án chuyên ngành, làm trọn vòng đời một đơn đồ ăn: khách tìm món, đặt và trả tiền; quán điều phối; tài xế giao; khách theo dõi trên bản đồ. Đây là dự án nhóm, tôi giữ vai trò Project Lead và định hướng kiến trúc chung.
+
+Điểm khác với một app đặt món thông thường là khách có thể **chụp ảnh món ăn** để tìm món. Mô hình nhận ra 30 món Việt Nam, backend dùng kết quả đó để lọc thực đơn.
+
+## 👆 Cách dùng
+
+| Bạn là | Bạn làm gì |
+|---|---|
+| Khách hàng | Đăng nhập, chọn chi nhánh, tìm món bằng tên hoặc ảnh, thêm vào giỏ, ghim điểm giao, trả tiền mặt hoặc quét VietQR, rồi theo dõi đơn |
+| Quản trị viên | Quản lý món, danh mục, combo, chi nhánh, người dùng; xem đơn và gán tài xế |
+| Tài xế | Nhận đơn, xem đường đi, cập nhật trạng thái; ứng dụng gửi vị trí về để khách theo dõi |
+
+![Trang quản trị GuGuGaGa, màn hình danh sách món ăn](docs/images/trang-quan-tri.png)
+
+*Trang quản trị chạy từ mã nguồn, hiển thị dữ liệu mẫu trong `Backend/seed-firestore.js`.*
+
+## 🔧 Công nghệ nào làm việc gì
+
+| Công nghệ | Dùng để | Xem trong mã |
+|---|---|---|
+| Flutter | App khách hàng (quản lý trạng thái bằng Provider) và app tài xế | `gugugaga/lib/`, `gugugaga shipper/lib/` |
+| flutter_map, Mapbox, OSRM | Hiện bản đồ và tìm đường; ở app tài xế, Mapbox lỗi thì chuyển sang OSRM | `services/route_service.dart` trong mỗi app |
+| React, Vite, TanStack Query | Trang quản trị | `Admin/src/` |
+| Node.js, Express | API chung cho cả ba ứng dụng | `Backend/src/` |
+| Firebase (Firestore, Auth) | Lưu dữ liệu và đăng nhập | `Backend/src/configs/firestore.js`, `firebase_auth_service.dart` |
+| VietQR, Casso | Tạo mã QR chứa mã đơn; Casso báo tiền về thì đơn tự chuyển sang đã thanh toán | `bank_transfer_screen.dart`, `order.service.js` |
+| PyTorch, MobileNetV2, Flask | Nhận diện món từ ảnh; tinh chỉnh từ mô hình huấn luyện sẵn trên ImageNet | `AI_Service/train.py`, `AI_Service/app.py` |
+| Gemini | Chatbot tư vấn món, đọc biên lai chuyển khoản | `ai_service.dart`, `ai.controller.js` |
+
+Muốn chạy thử, đi tới [Chạy Nhanh](#-chạy-nhanh-quick-start).
+
 ---
 
 ## 📑 Mục Lục
