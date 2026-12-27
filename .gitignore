@@ -1,62 +1,26 @@
-# Secrets and local env
-.env
-.env.*
-!.env.example
-**/new-firebase.json
-**/firebase*.json
-!**/firebase.json
-
-# Node.js
 node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-
-# Build outputs (web/node)
-dist/
-build/
-coverage/
-.vite/
-
-# Flutter / Dart
+.env
+*-firebase-adminsdk-*.json
 .dart_tool/
-.packages
-.pub/
-.pub-cache/
-.flutter-plugins
 .flutter-plugins-dependencies
-.metadata
+chickengoo/
+build/
 
-# Flutter build folders
-**/build/
-**/ios/Pods/
-**/ios/.symlinks/
-**/ios/Flutter/ephemeral/
-**/android/.gradle/
-**/android/app/debug/
-**/android/app/profile/
-**/android/app/release/
-
-# IDE / OS files
-.vscode/
-.idea/
-*.iml
-.DS_Store
-Thumbs.db
-
-# Logs and temp
-*.log
-*.tmp
-*.temp
-
-# AI Service - dataset hosted on Kaggle
-AI_Service/dataset/
-AI_Service/models/*.pth
-
-# Python
+# Build output & runtime uploads
+Admin/dist/
+Backend/uploads/
 __pycache__/
-*.py[cod]
-*.egg-info/
-venv/
-.venv/
+
+# Dữ liệu server demo local (emulator, log, URL tunnel)
+.demo-data/
+
+# Firebase service account (Admin SDK) — không bao giờ commit
+Backend/new-firebase.json
+Backend/serviceAccountKey.json
+**/*firebase*adminsdk*.json
+
+# Local AI datasets, weights and generated evidence
+/AI_Service/dataset/
+/AI_Service/models/*.pth
+/AI_Service/models/eval_report.json
+/AI_Service/models/audit_report.json

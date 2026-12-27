@@ -1,47 +1,36 @@
 import express from "express";
-import routerAuth from "./admin/admin-auth.route.js";
-import routerCategory from "./admin/category.route.js";
-import routerProduct from "./admin/product.route.js";
-import routerUser from "./admin/user.route.js";
-import routerDashboard from "./admin/dashboard.route.js";
 import { protectRoute } from "../middleware/auth.middleware.js";
 import { checkRole } from "../middleware/checkRole.midlleware.js";
-import routerOrder from "./admin/order.route.js";
-import {
-  uploadImageProduct,
-  uploadImageCombo,
-} from "../controllers/upload.controller.js";
 import { upload } from "../middleware/upload.middleware.js";
-import routerCombo from "./admin/combo.route.js";
-import routerDriver from "./admin/driver.route.js";
+import { uploadImageProduct, uploadImageCombo } from "../controllers/upload.controller.js";
+import routerAuth from "./admin/admin-auth.route.js";
 import routerBranch from "./admin/branch.route.js";
+import routerCategory from "./admin/category.route.js";
+import routerCombo from "./admin/combo.route.js";
+import routerDashboard from "./admin/dashboard.route.js";
+import routerDriver from "./admin/driver.route.js";
+import routerOrder from "./admin/order.route.js";
+import routerProduct from "./admin/product.route.js";
+import routerUsers from "./admin/user.route.js";
+
 const routerAdmin = express.Router();
 
-// Public auth routes
+// Đăng nhập admin (public); /auth/me tự gắn protectRoute
 routerAdmin.use("/auth", routerAuth);
 
-// Các route admin cần login + role ADMIN
-routerAdmin.use(protectRoute);
+// Mọi route quản trị còn lại: bắt buộc đăng nhập và role ADMIN
+const adminOnly = [protectRoute, checkRole("ADMIN")];
 
-routerAdmin.use("/categories", checkRole("ADMIN"), routerCategory);
-routerAdmin.use("/products", checkRole("ADMIN"), routerProduct);
-routerAdmin.use("/users", checkRole("ADMIN"), routerUser);
-routerAdmin.use("/orders", checkRole("ADMIN"), routerOrder);
+routerAdmin.use("/branches", adminOnly, routerBranch);
+routerAdmin.use("/categories", adminOnly, routerCategory);
+routerAdmin.use("/combos", adminOnly, routerCombo);
+routerAdmin.use("/dashboard", adminOnly, routerDashboard);
+routerAdmin.use("/drivers", adminOnly, routerDriver);
+routerAdmin.use("/orders", adminOnly, routerOrder);
+routerAdmin.use("/products", adminOnly, routerProduct);
+routerAdmin.use("/users", adminOnly, routerUsers);
 
-routerAdmin.use("/combos", checkRole("ADMIN"), routerCombo);
-routerAdmin.use("/drivers", checkRole("ADMIN"), routerDriver);
-routerAdmin.use("/branches", checkRole("ADMIN"), routerBranch);
-routerAdmin.use("/dashboard", checkRole("ADMIN"), routerDashboard);
-routerAdmin.post(
-  "/upload/product",
-  checkRole("ADMIN"),
-  upload.single("image"),
-  uploadImageProduct
-);
-routerAdmin.post(
-  "/upload/combo",
-  checkRole("ADMIN"),
-  upload.single("image"),
-  uploadImageCombo
-);
+routerAdmin.post("/upload/product", adminOnly, upload.single("image"), uploadImageProduct);
+routerAdmin.post("/upload/combo", adminOnly, upload.single("image"), uploadImageCombo);
+
 export default routerAdmin;

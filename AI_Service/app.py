@@ -1,47 +1,22 @@
 import os
-import io
 import torch
-import torch.nn as nn
-import torchvision.transforms as transforms
 from torchvision.models import mobilenet_v2, MobileNet_V2_Weights
-from PIL import Image
+from PIL import Image, ImageOps
 from flask import Flask, request, jsonify
+from werkzeug.exceptions import RequestEntityTooLarge
+
+from food_labels import CLASSES
+from model_pipeline import DEFAULT_CHECKPOINT, inference_transform, load_food_classifier
 
 app = Flask(__name__)
+# Backend accepts 5 MiB files; leave room for the multipart envelope.
+app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024
 
-# 30 Vietnamese food classes — must match training folder order (alphabetical)
-CLASSES = [
-    "Banh beo",
-    "Banh bot loc",
-    "Banh can",
-    "Banh canh",
-    "Banh chung",
-    "Banh cuon",
-    "Banh duc",
-    "Banh gio",
-    "Banh khot",
-    "Banh mi",
-    "Banh pia",
-    "Banh tet",
-    "Banh trang nuong",
-    "Banh xeo",
-    "Bun bo Hue",
-    "Bun dau mam tom",
-    "Bun mam",
-    "Bun rieu",
-    "Bun thit nuong",
-    "Ca kho to",
-    "Canh chua",
-    "Cao lau",
-    "Chao long",
-    "Com tam",
-    "Goi cuon",
-    "Hu tieu",
-    "Mi quang",
-    "Nem chua",
-    "Pho",
-    "Xoi xeo",
-]
+
+@app.errorhandler(RequestEntityTooLarge)
+def image_too_large(_error):
+    return jsonify({"success": False, "message": "Image request is too large"}), 413
+
 
 DISPLAY_NAMES = {
     "Banh beo": "Bánh Bèo",
@@ -76,23 +51,14 @@ DISPLAY_NAMES = {
     "Xoi xeo": "Xôi Xéo",
 }
 
-# Image preprocessing transform (matching train.py validation transform)
-preprocess = transforms.Compose([
-    transforms.Resize(256),
-    transforms.CenterCrop(224),
-    transforms.ToTensor(),
-    transforms.Normalize(
-        mean=[0.485, 0.456, 0.406],
-        std=[0.229, 0.224, 0.225]
-    ),
-])
+preprocess = inference_transform()
 
 # Global state
 device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 custom_model = None
 fallback_model = None
 fallback_categories = None
-model_path = os.path.join("models", "food_classifier.pth")
+model_path = os.environ.get("AI_MODEL_PATH") or DEFAULT_CHECKPOINT
 
 def map_imagenet_to_menu(class_name):
     """
@@ -127,24 +93,16 @@ def init_models():
     if os.path.exists(model_path):
         try:
             print(f"[*] Found custom model weights at {model_path}. Loading custom model...")
-            model = mobilenet_v2()
-            num_features = model.classifier[1].in_features
-            # Must match the training architecture
-            model.classifier = nn.Sequential(
-                nn.Dropout(p=0.3),
-                nn.Linear(num_features, len(CLASSES)),
-            )
-            
-            state_dict = torch.load(model_path, map_location=device)
-            model.load_state_dict(state_dict)
-            model = model.to(device)
-            model.eval()
-            custom_model = model
+            custom_model = load_food_classifier(model_path, device)
             print(f"[+] Custom food classifier model loaded successfully! ({len(CLASSES)} classes)")
             return
         except Exception as e:
             print(f"[!] Error loading custom model: {e}")
             
+    if os.environ.get("AI_ALLOW_IMAGENET_FALLBACK") == "0":
+        app.logger.info("ImageNet fallback disabled")
+        return
+
     # 2. Load Fallback ImageNet Model
     print("[*] Loading Fallback ImageNet model...")
     try:
@@ -163,12 +121,15 @@ init_models()
 
 @app.route("/health", methods=["GET"])
 def health():
+    model = "custom" if custom_model is not None else "imagenet" if fallback_model is not None else None
     return jsonify({
-        "status": "healthy",
-        "custom_model_loaded": custom_model is not None,
+        "status": "healthy" if model else "unavailable",
+        "custom_model_loaded": model == "custom",
+        "model": model,
         "num_classes": len(CLASSES),
-        "device": str(device)
-    })
+        "device": str(device),
+    }), 200 if model else 503
+
 
 @app.route("/predict", methods=["POST"])
 def predict():
@@ -180,20 +141,24 @@ def predict():
         return jsonify({"success": False, "message": "No image file provided"}), 400
         
     try:
-        image_bytes = file.read()
-        image = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+        with Image.open(file.stream) as uploaded:
+            image = ImageOps.exif_transpose(uploaded).convert("RGB")
+    except (OSError, ValueError, Image.DecompressionBombError):
+        return jsonify({"success": False, "message": "Invalid or unsupported image"}), 400
+
+    if custom_model is None and fallback_model is None:
+        return jsonify({"success": False, "message": "No models are loaded"}), 503
+
+    try:
         tensor = preprocess(image).unsqueeze(0).to(device)
         
-        # Scenario A: Use custom trained model
+        predictor = custom_model if custom_model is not None else fallback_model
+        with torch.inference_mode():
+            probabilities = torch.softmax(predictor(tensor), dim=1)[0]
+            confidence, class_idx = torch.max(probabilities, dim=0)
+
         if custom_model is not None:
-            with torch.no_grad():
-                outputs = custom_model(tensor)
-                probabilities = torch.softmax(outputs, dim=1)[0]
-                confidence, class_idx = torch.max(probabilities, dim=0)
-                
-                # Get top-3 predictions for debugging
-                top3_prob, top3_idx = torch.topk(probabilities, 3)
-            
+            top3_prob, top3_idx = torch.topk(probabilities, 3)
             raw_class = CLASSES[class_idx.item()]
             display_name = DISPLAY_NAMES.get(raw_class, raw_class)
             conf_val = float(confidence.item())
@@ -212,13 +177,7 @@ def predict():
                 "top3": top3
             })
             
-        # Scenario B: Fallback ImageNet model
-        elif fallback_model is not None:
-            with torch.no_grad():
-                outputs = fallback_model(tensor)
-                probabilities = torch.softmax(outputs, dim=1)[0]
-                confidence, class_idx = torch.max(probabilities, dim=0)
-                
+        else:
             imagenet_class = fallback_categories[class_idx.item()]
             display_name, raw_class = map_imagenet_to_menu(imagenet_class)
             conf_val = float(confidence.item())
@@ -231,12 +190,9 @@ def predict():
                 "confidence": conf_val
             })
             
-        else:
-            return jsonify({"success": False, "message": "No models are loaded"}), 500
-            
-    except Exception as e:
-        print(f"Prediction error: {e}")
-        return jsonify({"success": False, "message": str(e)}), 500
+    except Exception:
+        app.logger.exception("Food prediction failed")
+        return jsonify({"success": False, "message": "Food prediction failed"}), 500
 
 if __name__ == "__main__":
     print("[*] Starting local AI Service on port 8000...")

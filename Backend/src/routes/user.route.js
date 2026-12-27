@@ -1,24 +1,22 @@
 import express from "express";
-import routerAuth from "./user/user-auth.route.js";
 import { protectRoute } from "../middleware/auth.middleware.js";
-import { checkRole } from "../middleware/checkRole.midlleware.js";
+import { orderController } from "../controllers/order.controller.js";
+import routerAuth from "./user/user-auth.route.js";
 import routerCart from "./user/cart.route.js";
 import routerOrder from "./user/order.route.js";
 import routerNotification from "./user/notification.route.js";
-import { orderController } from "../controllers/order.controller.js";
 
 const routerUser = express.Router();
 
+// Xác thực khách hàng (sign-in/sign-up public; /me và /profile tự gắn protectRoute)
 routerUser.use("/auth", routerAuth);
 
-// Webhook công khai đối soát chuyển khoản (không yêu cầu token)
-routerUser.post("/orders/webhook/casso", orderController.cassoWebhook);
+// Webhook Casso: do Casso gọi (không có JWT) — xác thực bằng Secure-Token trong controller
+routerUser.post("/orders/webhook-casso", orderController.cassoWebhook);
 
-routerUser.use(protectRoute);
-routerUser.use("/carts", routerCart);
-routerUser.use("/orders", routerOrder);
-routerUser.use("/notifications", routerNotification);
+// Các nhóm route cần đăng nhập
+routerUser.use("/carts", protectRoute, routerCart);
+routerUser.use("/orders", protectRoute, routerOrder);
+routerUser.use("/notifications", protectRoute, routerNotification);
 
-// routerUser.use(protectRoute);
-// router.use("/", checkRole("CUSTOMER") )
 export default routerUser;
