@@ -1,7 +1,7 @@
 # GÓI BẰNG CHỨNG KIỂM TOÁN (EVIDENCE PACKAGE CHECKLIST)
 ## DỰ ÁN GUGUGAGA — QUẢN TRỊ DỰ ÁN PHẦN MỀM (VKU)
 
-**Cập nhật:** 15/11/2026 · **Repo:** https://github.com/MinhELY1402/GuGuGaGa-F-B · **Release:** [v1.1.0-beta](https://github.com/MinhELY1402/GuGuGaGa-F-B/releases/tag/v1.1.0-beta)
+**Cập nhật:** 23/11/2026 · **Repo:** https://github.com/MinhELY1402/GuGuGaGa-F-B · **Release:** [v1.1.0-beta](https://github.com/MinhELY1402/GuGuGaGa-F-B/releases/tag/v1.1.0-beta)
 
 Ký hiệu trạng thái: ✅ có bằng chứng kiểm chứng được · ⚠️ có một phần / cần bổ sung · ❌ chưa có.
 
@@ -16,8 +16,8 @@ Ký hiệu trạng thái: ✅ có bằng chứng kiểm chứng được · ⚠�
 | Ngày tạo repo | 09/11/2026 (GitHub API `created_at`) |
 | Lịch sử commit trước 09/11 | **Được tổ chức lại** khi chuyển mã nguồn từ ĐACN1 sang repo này; các commit "Merge pull request #1–#24" là merge cục bộ, không có PR tương ứng trên GitHub (`docs/00_Project_History.md` §3) |
 | Issue #1–#25, milestone Sprint 1/2/Release | Tạo và đóng ngày 09/11/2026 để **ghi lại** hạng mục đã làm trong ĐACN1 |
-| Giai đoạn ghi nhận theo thời gian thực | Từ 14/11/2026: PR #26, #43, #44, issue #27–#50, CI, release v1.1.0-beta |
-| Hỗ trợ của AI | Các commit từ 14/11 có dòng `Co-Authored-By: Claude`. Nhóm dùng trợ lý AI (Claude Code) để sửa lỗi, viết test, tài liệu và báo cáo; nội dung đã được thành viên kiểm tra |
+| Giai đoạn ghi nhận theo thời gian thực | Từ 14/11/2026: PR #26, #43, #44, #51–#56, issue #27–#50, CI, release v1.1.0-beta (cập nhật đến 23/11) |
+| Hỗ trợ của AI | Nhóm dùng trợ lý AI (Claude Code) để sửa lỗi, viết test, tài liệu và báo cáo; nội dung được thành viên kiểm tra. Các commit đến 22/11 có dòng `Co-Authored-By: Claude`; từ 23/11 dòng này không còn nhưng việc dùng AI vẫn được khai báo tại đây |
 | Kịch bản EVM tuần 6 | **Giả định** (không có giờ công thực tế tuần 1–6), đã ghi rõ trong báo cáo |
 
 ---
@@ -63,8 +63,8 @@ Ký hiệu trạng thái: ✅ có bằng chứng kiểm chứng được · ⚠�
 ### Báo cáo 5 — Defense Slides & Rubric
 | # | Bằng chứng | Vị trí | Trạng thái |
 |---|---|---|---|
-| 5.1 | Slide bảo vệ (11 slide, có ghi chú người nói) | `docs/GuGuGaGa_Slide_Bao_Ve.pptx`, `docs/08_Presentation_Slide_Deck.md` | ✅ |
-| 5.2 | Kịch bản live demo chỉ gồm tính năng đã chạy | Slide 11 | ✅ |
+| 5.1 | Slide bảo vệ (12 slide, có ghi chú người nói; nếu môn yêu cầu 8–10 slide thì cần rút gọn) | `docs/GuGuGaGa_Slide_Bao_Ve.pptx`, `docs/08_Presentation_Slide_Deck.md` | ✅ |
+| 5.2 | Kịch bản live demo chỉ gồm tính năng đã chạy | Slide 12; video demo dự phòng | ✅ |
 | 5.3 | Tự đánh giá theo Rubric | — | ❌ Chưa có (cần file rubric của GV) |
 
 ---
@@ -78,7 +78,9 @@ Ký hiệu trạng thái: ✅ có bằng chứng kiểm chứng được · ⚠�
 | [#43](https://github.com/MinhELY1402/GuGuGaGa-F-B/pull/43) | Server demo, đổi URL trong app, nâng Gradle, sửa MainActivity, bản đồ | 15/11 → `main` | [✅ run 43711282664](https://github.com/MinhELY1402/GuGuGaGa-F-B/actions/runs/43711282664) | ❌ Không có review |
 | [#44](https://github.com/MinhELY1402/GuGuGaGa-F-B/pull/44) | Chatbot qua backend, đăng nhập Google, nhận dạng ảnh, ảnh món, chi nhánh thật | 15/11 → `main` | [✅ run 43721485370](https://github.com/MinhELY1402/GuGuGaGa-F-B/actions/runs/43721485370) | ❌ Không có review |
 
-> Cả 3 PR đều merge thẳng vào `main`, không qua `develop` và không có review, trái với quy trình GitFlow trong `docs/02` §8. Đã ghi nhận tại issue [#50](https://github.com/MinhELY1402/GuGuGaGa-F-B/issues/50).
+| [#51](https://github.com/MinhELY1402/GuGuGaGa-F-B/pull/51)–[#55](https://github.com/MinhELY1402/GuGuGaGa-F-B/pull/55) | Thanh toán thẻ/QR mô phỏng, luồng Chờ xác nhận, điều phối tài xế, siết bảo mật thanh toán, sửa admin | 22–23/11 → `main` | ✅ CI thành công | ❌ Không có review |
+| [#56](https://github.com/MinhELY1402/GuGuGaGa-F-B/pull/56) | Tài liệu: sổ rủi ro R13–R21, CR-03, báo cáo, slide | 23/11 → `main` | ✅ CI thành công | ❌ Không có review |
+> Cả 9 PR (#26, #43, #44, #51–#56) đều do tác giả tự merge thẳng vào `main`, không qua `develop` và không có review. **Branch protection chưa được bật** (GitHub trả "Branch not protected"; issue #30 còn mở), trái với quy trình GitFlow trong `docs/02` §8. Đã ghi nhận tại issue [#50](https://github.com/MinhELY1402/GuGuGaGa-F-B/issues/50).
 
 ### C.2. Issue và Milestone
 | Milestone | Đã đóng | Đang mở | Ghi chú |
@@ -92,10 +94,10 @@ Mỗi issue QTDA có label `type:`, `area:`, `priority:`, `moscow:`, `sp:` (stor
 
 ### C.3. CI (GitHub Actions)
 - Workflow `.github/workflows/ci.yml`: backend `npm test`, build Admin, `flutter analyze` và `flutter test` cho 2 app.
-- Lần chạy trên `main` mới nhất: [✅ run 43721620418](https://github.com/MinhELY1402/GuGuGaGa-F-B/actions/runs/43721620418) (15/11/2026).
+- Lần chạy trên `main` mới nhất: [✅ run 43721620418](https://github.com/MinhELY1402/GuGuGaGa-F-B/actions/runs/43721620418) (15/11/2026). Các lần chạy ngày 22–23/11 trên `main` (PR #54, #55, #56) đều thành công.
 
 ### C.4. Release
-- [v1.1.0-beta](https://github.com/MinhELY1402/GuGuGaGa-F-B/releases/tag/v1.1.0-beta) (pre-release, 15/11/2026): 2 APK (Khách hàng, Tài xế) và `SHA256SUMS.txt`.
+- [v1.1.0-beta](https://github.com/MinhELY1402/GuGuGaGa-F-B/releases/tag/v1.1.0-beta) (pre-release, cập nhật 23/11/2026): APK Khách hàng bản 10, APK Tài xế bản 8 và `SHA256SUMS.txt`.
 - ⚠️ Tag đang trỏ vào commit `0ac8f9d`, chưa phải commit build APK cuối cùng (issue #50).
 
 ---
@@ -104,7 +106,7 @@ Mỗi issue QTDA có label `type:`, `area:`, `priority:`, `moscow:`, `sp:` (stor
 
 | # | Bằng chứng | Kết quả | Vị trí |
 |---|---|---|---|
-| D.1 | Test backend tự động | 22/22 pass | `Backend/test/`, CI |
+| D.1 | Test backend tự động | **80/80 pass** (23/11); app khách 11/11 | `Backend/test/`, CI |
 | D.2 | Kiểm thử luồng E2E qua API thật (Firestore Emulator) | Đặt món → webhook PAID (sai token 401, gửi lặp bỏ qua) → gán tài xế → giao → dashboard | `docs/01` §6.2 |
 | D.3 | Kiểm tra nội dung APK | Version 1.1.0, có MainActivity, chỉ có token Mapbox public, không có secret | `docs/01` §6.4 |
 | D.4 | Kiểm thử trên điện thoại thật | Tìm 10 lỗi, đã sửa và phát hành lại | `docs/00` §5.2 (ảnh chụp màn hình: [CẦN BỔ SUNG]) |
